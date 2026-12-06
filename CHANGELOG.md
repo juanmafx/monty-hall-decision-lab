@@ -38,8 +38,12 @@ the Monty Hall decision lab and its CUDA implementation plan.
 ### Figures
 
 - `docs/figures/possibility-sphere.svg`: the Bloch-sphere adaptation for the two-door case.
-- `docs/figures/snake-iterations.svg`: an animated SVG showing one tick of the engine — doors
-  open, one is picked, the tail grows, the margin of correctness increases in bits.
+  Dark- and light-mode aware, includes an inset simplex for the N = 3 case, the state formula
+  and the classical reading of the weights.
+- `docs/figures/snake-iterations.svg`: five-tick snake across the possibility space. The full
+  trail is drawn once so screenshots at any instant show the whole sequence; a glowing head
+  travels the trail on loop and the margin-of-correctness counter advances in sync (bits
+  gained). Dark- and light-mode aware, with a legend.
 
 ### Vocabulary
 

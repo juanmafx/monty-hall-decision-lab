@@ -1,62 +1,106 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 440" width="520" height="440" font-family="-apple-system, system-ui, 'Segoe UI', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 540" width="640" height="540" font-family="-apple-system, system-ui, 'Segoe UI', sans-serif">
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#111"/>
+    <radialGradient id="sphereShade" cx="40%" cy="35%" r="70%">
+      <stop offset="0%"  stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="60%" stop-color="#4F46E5" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#4F46E5" stop-opacity="0.12"/>
+    </radialGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" class="ink"/>
     </marker>
-    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2E3A8C"/>
+    <marker id="arrAcc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4F46E5"/>
     </marker>
   </defs>
 
   <style>
-    .lbl   { font-size: 15px; fill: #111; }
-    .state { font-size: 15px; fill: #2E3A8C; font-style: italic; }
-    .cap   { font-size: 12px; fill: #555; }
-    .ttl   { font-size: 16px; fill: #111; font-weight: 700; }
+    .ink    { fill: #111827; stroke: #111827; }
+    .ink-s  { stroke: #111827; fill: none; }
+    .mute   { fill: #6B7280; }
+    .ttl    { fill: #111827; font-weight: 700; }
+    .lbl    { fill: #111827; }
+    .acc    { fill: #4F46E5; }
+    .acc-s  { stroke: #4F46E5; fill: none; }
+    @media (prefers-color-scheme: dark) {
+      .ink   { fill: #E5E7EB; stroke: #E5E7EB; }
+      .ink-s { stroke: #E5E7EB; }
+      .mute  { fill: #9CA3AF; }
+      .ttl   { fill: #F3F4F6; }
+      .lbl   { fill: #E5E7EB; }
+      .acc   { fill: #818CF8; }
+      .acc-s { stroke: #818CF8; }
+    }
   </style>
 
-  <text x="20" y="28" class="ttl">Possibility Sphere (2-door case, adapted from the Bloch sphere)</text>
+  <!-- Title -->
+  <text x="40" y="44" class="ttl" font-size="22">Possibility Sphere — the Bloch sphere, adapted</text>
+  <text x="40" y="70" class="mute" font-size="14">Two-door case. For N doors the state space is the probability simplex of dimension N − 1.</text>
 
-  <!-- sphere -->
-  <circle cx="230" cy="240" r="150" fill="none" stroke="#111" stroke-width="1.5"/>
-  <!-- equator -->
-  <ellipse cx="230" cy="240" rx="150" ry="38" fill="none" stroke="#111" stroke-width="1" stroke-dasharray="5 4"/>
+  <!-- Sphere shade -->
+  <circle cx="310" cy="300" r="180" fill="url(#sphereShade)"/>
+  <!-- Sphere outline -->
+  <circle cx="310" cy="300" r="180" class="ink-s" stroke-width="2"/>
+  <!-- Equator ellipse -->
+  <ellipse cx="310" cy="300" rx="180" ry="46" class="ink-s" stroke-width="1.2" stroke-dasharray="6 5" opacity="0.7"/>
+  <!-- Back-half equator (subtle) -->
+  <path d="M 130 300 A 180 46 0 0 1 490 300" class="ink-s" stroke-width="1.2" stroke-dasharray="2 4" opacity="0.4"/>
 
-  <!-- z axis -->
-  <line x1="230" y1="400" x2="230" y2="70" stroke="#111" stroke-width="1" marker-end="url(#arrow)"/>
-  <text x="238" y="68" class="lbl">z</text>
+  <!-- Axes -->
+  <line x1="310" y1="490" x2="310" y2="100"  class="ink-s" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="310" y1="300" x2="520" y2="352"  class="ink-s" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="310" y1="300" x2="170" y2="384"  class="ink-s" stroke-width="1.5" marker-end="url(#arr)"/>
 
-  <!-- y axis -->
-  <line x1="230" y1="240" x2="410" y2="285" stroke="#111" stroke-width="1" marker-end="url(#arrow)"/>
-  <text x="415" y="288" class="lbl">y</text>
+  <!-- Axis letters -->
+  <text x="320" y="98"  class="lbl" font-size="16" font-style="italic">z</text>
+  <text x="528" y="356" class="lbl" font-size="16" font-style="italic">y</text>
+  <text x="152" y="398" class="lbl" font-size="16" font-style="italic">x</text>
 
-  <!-- x axis -->
-  <line x1="230" y1="240" x2="110" y2="310" stroke="#111" stroke-width="1" marker-end="url(#arrow)"/>
-  <text x="95" y="322" class="lbl">x</text>
+  <!-- Poles -->
+  <circle cx="310" cy="120" r="4.5" class="ink"/>
+  <text x="252" y="108" class="acc" font-size="20" font-style="italic">|door₁⟩</text>
 
-  <!-- pole labels -->
-  <circle cx="230" cy="90" r="3" fill="#111"/>
-  <text x="200" y="78" class="state">|door_1⟩</text>
+  <circle cx="310" cy="480" r="4.5" class="ink"/>
+  <text x="252" y="512" class="acc" font-size="20" font-style="italic">|door₂⟩</text>
 
-  <circle cx="230" cy="390" r="3" fill="#111"/>
-  <text x="200" y="415" class="state">|door_2⟩</text>
+  <!-- Bet vector -->
+  <line x1="310" y1="300" x2="420" y2="186" class="acc-s" stroke-width="3" marker-end="url(#arrAcc)"/>
+  <circle cx="420" cy="186" r="5" class="acc"/>
+  <text x="430" y="178" class="acc" font-size="20" font-style="italic">|bet⟩</text>
 
-  <!-- bet vector -->
-  <line x1="230" y1="240" x2="325" y2="145" stroke="#2E3A8C" stroke-width="2" marker-end="url(#arrow-blue)"/>
-  <text x="330" y="140" class="state">|bet⟩</text>
+  <!-- Projection to equator -->
+  <line x1="420" y1="186" x2="420" y2="321" class="acc-s" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.6"/>
+  <line x1="310" y1="300" x2="420" y2="321" class="acc-s" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.6"/>
+  <circle cx="420" cy="321" r="3" class="acc"/>
 
-  <!-- theta angle arc -->
-  <path d="M 230 160 A 80 80 0 0 1 285 190" fill="none" stroke="#111" stroke-width="1"/>
-  <text x="250" y="178" class="lbl">θ</text>
+  <!-- θ angle arc -->
+  <path d="M 310 220 A 80 80 0 0 1 366 244" class="ink-s" stroke-width="1.5"/>
+  <text x="330" y="226" class="lbl" font-size="16" font-style="italic">θ</text>
 
-  <!-- phi angle arc on equator -->
-  <path d="M 290 253 A 60 15 0 0 1 320 247" fill="none" stroke="#111" stroke-width="1"/>
-  <text x="295" y="262" class="lbl">φ</text>
+  <!-- φ angle arc on equator -->
+  <path d="M 380 311 A 70 18 0 0 1 418 316" class="ink-s" stroke-width="1.5"/>
+  <text x="388" y="326" class="lbl" font-size="16" font-style="italic">φ</text>
 
-  <!-- projection dashed -->
-  <line x1="325" y1="145" x2="325" y2="257" stroke="#2E3A8C" stroke-width="1" stroke-dasharray="3 3" opacity="0.6"/>
-  <line x1="230" y1="240" x2="325" y2="257" stroke="#2E3A8C" stroke-width="1" stroke-dasharray="3 3" opacity="0.6"/>
+  <!-- Formula panel -->
+  <g transform="translate(40, 450)">
+    <text x="0" y="0"  class="lbl"  font-size="16">State</text>
+    <text x="0" y="24" class="mute" font-size="14" font-style="italic">
+      |bet⟩ = cos(θ⁄2) |door₁⟩ + e^(iφ) sin(θ⁄2) |door₂⟩
+    </text>
+    <text x="0" y="48" class="mute" font-size="14" font-style="italic">
+      classical reading: p₁ = cos²(θ⁄2),  p₂ = sin²(θ⁄2),  p₁ + p₂ = 1
+    </text>
+  </g>
 
-  <!-- caption -->
-  <text x="20" y="430" class="cap">|bet⟩ = cos(θ/2) |door_1⟩ + e^(iφ) sin(θ/2) |door_2⟩  —  classical reading: weights p₁ = cos²(θ/2), p₂ = sin²(θ/2)</text>
+  <!-- N-door inset: triangle simplex -->
+  <g transform="translate(500, 420)">
+    <text x="0" y="-8" class="mute" font-size="12" text-anchor="middle">N = 3: simplex</text>
+    <polygon points="0,40 -45,-25 45,-25" class="ink-s" stroke-width="1.5" fill="none"/>
+    <circle cx="-45" cy="-25" r="3" class="ink"/>
+    <circle cx="45"  cy="-25" r="3" class="ink"/>
+    <circle cx="0"   cy="40"  r="3" class="ink"/>
+    <circle cx="-5"  cy="-2"  r="4" class="acc"/>
+    <text x="-70" y="-28" class="acc" font-size="12" font-style="italic">|d₁⟩</text>
+    <text x="52"  y="-28" class="acc" font-size="12" font-style="italic">|d₂⟩</text>
+    <text x="-10" y="56"  class="acc" font-size="12" font-style="italic">|d₃⟩</text>
+  </g>
 </svg>
