@@ -19,13 +19,22 @@ existing tests pass unchanged.
   floor in the posterior update.
 - README section pointing to the new document.
 
-### Inspiration
+### Attribution of the quantum-computation framework
 
-Structural analogy taken from *One-Way Quantum Computation, Module 1. Quantum Computing: Modern
-Principles and Models*, Sergei Korolev, Evgenii Vashukevich, Tatiana Golubeva, St Petersburg
-University: the Bloch-sphere representation of a single qubit, the universal single-qubit
-rotation and the measurement-based computation scheme. The engine is classical and does not
-realise any quantum speed-up; it reproduces the dialectical shape on GPU hardware.
+The quantum-computation framework used as structural inspiration (Bloch sphere, universal
+single-qubit rotation, measurement-based one-way computation) is **not** the author's work. It
+is the content of the course **"One-Way Quantum Computation"** offered by **Saint Petersburg
+State University** on Coursera
+(<https://www.coursera.org/learn/one-way-quantum-computation/home/welcome>), taught by Sergei
+Korolev, Evgenii Vashukevich and Tatiana Golubeva. Juan Manuel Ramallo is currently enrolled in
+that course. The engine itself is classical; the author's contribution is the mapping from the
+course's dialectic to the Monty Hall decision lab and its CUDA implementation plan.
+
+### Figures
+
+- `docs/figures/possibility-sphere.svg`: the Bloch-sphere adaptation for the two-door case.
+- `docs/figures/snake-iterations.svg`: an animated SVG showing one tick of the engine — doors
+  open, one is picked, the tail grows, the margin of correctness increases in bits.
 
 ### Vocabulary
 

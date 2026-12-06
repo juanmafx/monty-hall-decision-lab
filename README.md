@@ -109,10 +109,32 @@ them, and after every revelation **regathers, retraces and reanalyses** the surv
 space. The margin of correctness grows only when the host's revelation is constrained by the
 hidden state — the *constraint as leverage* thesis made measurable.
 
-The structural analogy is the one-way quantum computation model (preparation of a resource state,
-computation by successive measurements) taken from *One-Way Quantum Computation, Module 1*,
-Korolev, Vashukevich and Golubeva, St Petersburg University. The engine is **not** a quantum
-implementation; it borrows the dialectical shape and reproduces it on classical GPU hardware.
+### Attribution of the quantum-computation framework
+
+**The quantum-computation framework and its formalism (Bloch sphere, superposition, universal
+single-qubit rotation, measurement-based one-way computation) are NOT the author's work.** They
+are the content of the course **"One-Way Quantum Computation"**, offered by **Saint Petersburg
+State University** on Coursera
+([coursera.org/learn/one-way-quantum-computation](https://www.coursera.org/learn/one-way-quantum-computation/home/welcome)),
+taught by Sergei Korolev, Evgenii Vashukevich and Tatiana Golubeva. Juan Manuel Ramallo is
+**currently enrolled** in that course and uses its material as the structural inspiration for
+this experimental engine. The engine itself is classical; it borrows the dialectical shape from
+the course and reproduces it on GPU hardware. No quantum speed-up is claimed.
+
+### Possibility Sphere (adapted from the Bloch sphere)
+
+The two-door case of the engine lives on a classical analogue of the Bloch sphere. For `N` doors
+the state is a point in the probability simplex of dimension `N - 1`.
+
+![Possibility Sphere](docs/figures/possibility-sphere.svg)
+
+### Snake in possibility space
+
+Each tick of the engine opens one door, picks another, and extends the history. Opened doors are
+removed; the chosen door becomes the new head; past heads form the tail. The margin of
+correctness grows by the bits earned at each revelation.
+
+![Snake iterations](docs/figures/snake-iterations.svg)
 
 This is an experimental programming tool. It is not part of the cross-language contract, not
 checked by conformance, and not reproducible across devices. See

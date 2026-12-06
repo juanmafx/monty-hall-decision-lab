@@ -3,13 +3,41 @@
 > Status: **experimental programming**. Not part of the cross-language contract. No conformance,
 > no reproducibility guarantees across devices. Intended as a research sketch that extends the
 > decision lab into an agnostic knowledge-generation model.
->
-> Inspiration: *One-Way Quantum Computation, Module 1. Quantum Computing: Modern Principles and
-> Models*, Sergei Korolev, Evgenii Vashukevich, Tatiana Golubeva, St Petersburg University. The
-> course's single-qubit construction — basis states, superposition, the Bloch sphere, universal
-> rotations, and the measurement-based computation scheme — is the structural analogy used below.
-> The experiment is **not** a quantum implementation; it borrows the dialectical shape of the
-> Bloch sphere and the one-way measurement model, and reproduces it on classical GPU hardware.
+
+## Attribution — the quantum-computation framework is not the author's work
+
+The quantum-computation framework used as structural inspiration for this engine — the single
+qubit, superposition of basis states, the Bloch-sphere representation, the universal single-qubit
+rotation and the measurement-based (one-way) computation scheme — is **not** the author's work.
+It is the content of the course **"One-Way Quantum Computation"**, offered on Coursera by
+**Saint Petersburg State University**, taught by Sergei Korolev, Evgenii Vashukevich and Tatiana
+Golubeva:
+
+- Course page: <https://www.coursera.org/learn/one-way-quantum-computation/home/welcome>
+- Module 1 slide deck (used in this document): *Quantum Computing: Modern Principles and Models*
+
+Juan Manuel Ramallo is **currently enrolled** in that course and uses its material as the
+structural analogy for the engine. The engine itself is classical. It does not realise
+superposition, entanglement or any quantum speed-up. The author's contribution is the mapping
+from the course's dialectic to the Monty Hall decision lab and its CUDA implementation plan.
+
+## Figures
+
+### Possibility Sphere (adapted from the Bloch sphere)
+
+For two doors, the engine's state space is a classical analogue of the Bloch sphere. For `N`
+doors it is the probability simplex of dimension `N - 1`. The vertices are certainty on a single
+door, the barycentre is the uniform bet (equivalent to chance), and the current bet is a point
+inside the simplex.
+
+![Possibility Sphere](figures/possibility-sphere.svg)
+
+### Snake in possibility space
+
+Each tick: one door is opened by the world, one door is chosen by the engine, the tail grows by
+one segment. The margin of correctness (bits gained) accumulates on the right.
+
+![Snake iterations](figures/snake-iterations.svg)
 
 ## Purpose
 
@@ -227,9 +255,17 @@ mode that treats the reference as the oracle and the engine as the subject under
 
 ## References
 
-1. Korolev S., Vashukevich E., Golubeva T. *One-Way Quantum Computation, Module 1. Quantum
-   Computing: Modern Principles and Models.* St Petersburg University.
+1. **Korolev S., Vashukevich E., Golubeva T.** *One-Way Quantum Computation.* Online course
+   offered by **Saint Petersburg State University** on Coursera.
+   <https://www.coursera.org/learn/one-way-quantum-computation/home/welcome>.
+   Module 1, *Quantum Computing: Modern Principles and Models*, is the specific source of the
+   quantum-computation framework used here as structural inspiration (Bloch sphere, universal
+   single-qubit rotation, measurement-based one-way computation, entanglement, quantum
+   teleportation and gate teleportation). **Juan Manuel Ramallo is currently enrolled in this
+   course; the framework is not his work.**
 2. Rosenthal J. S. *Monty Hall, Monty Fall, Monty Crawl.* Math Horizons, 2008.
 3. Grover L. K. *A fast quantum mechanical algorithm for database search.* STOC 1996.
 4. Nayak C., Simon S. H., Stern A., Freedman M., Das Sarma S. *Non-Abelian anyons and
    topological quantum computation.* Rev. Mod. Phys. 80, 1083 (2008).
+5. Milne D. F., Korolkova N. V., van Loock P. *Universal quantum computation with
+   continuous-variable Abelian anyons.* Phys. Rev. A 85, 052325 (2012).
