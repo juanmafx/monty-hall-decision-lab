@@ -3,6 +3,40 @@
 This project follows [Semantic Versioning](https://semver.org/). The original script had no version
 number and is treated as 1.0.0.
 
+## [3.1.0-experimental] - 2026-12-06
+
+Experimental programming release. No change to the cross-language contract. No conformance
+guarantees. The reference implementations in Python, Java, PHP and C are unchanged, and all
+existing tests pass unchanged.
+
+### Added
+
+- `docs/EXPERIMENTAL_CUDA.md`: planning document for the CUDA Possibility Engine, an agnostic
+  knowledge-generation model that sustains a large population of bets on GPU and, after each
+  revelation, **regathers, retraces and reanalyses** the surviving possibility space. Defines
+  the possibility sphere as the classical analogue of the Bloch sphere, the three-kernel tick
+  (`compare`, `regather`, `expand`), the margin of correctness in bits, and the irreversibility
+  floor in the posterior update.
+- README section pointing to the new document.
+
+### Inspiration
+
+Structural analogy taken from *One-Way Quantum Computation, Module 1. Quantum Computing: Modern
+Principles and Models*, Sergei Korolev, Evgenii Vashukevich, Tatiana Golubeva, St Petersburg
+University: the Bloch-sphere representation of a single qubit, the universal single-qubit
+rotation and the measurement-based computation scheme. The engine is classical and does not
+realise any quantum speed-up; it reproduces the dialectical shape on GPU hardware.
+
+### Vocabulary
+
+The engine uses only the Monty Hall dialectic: **door**, **opened door**, **revelation**,
+**bet**, **change**, **margin of correctness**. Gaming terms are not used.
+
+### Not yet implemented
+
+No code is committed under `cuda/` with this release. The milestone for the first running tick
+is listed in `docs/EXPERIMENTAL_CUDA.md`.
+
 ## [3.0.1] - 2026-11-24
 
 Documentation corrections only. No change in code behaviour.

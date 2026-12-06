@@ -101,6 +101,23 @@ docs/              Theory, decision guide, architecture, security audit, figures
 There is no frontend or backend: these are command-line tools and a library. See
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [spec/README.md](spec/README.md).
 
+## Experimental: CUDA Possibility Engine (3.1.0-experimental)
+
+An experimental research sketch extends the lab into an **agnostic knowledge-generation model**
+on GPU. It sustains a large population of bets in parallel, lets the world open doors against
+them, and after every revelation **regathers, retraces and reanalyses** the surviving possibility
+space. The margin of correctness grows only when the host's revelation is constrained by the
+hidden state — the *constraint as leverage* thesis made measurable.
+
+The structural analogy is the one-way quantum computation model (preparation of a resource state,
+computation by successive measurements) taken from *One-Way Quantum Computation, Module 1*,
+Korolev, Vashukevich and Golubeva, St Petersburg University. The engine is **not** a quantum
+implementation; it borrows the dialectical shape and reproduces it on classical GPU hardware.
+
+This is an experimental programming tool. It is not part of the cross-language contract, not
+checked by conformance, and not reproducible across devices. See
+[docs/EXPERIMENTAL_CUDA.md](docs/EXPERIMENTAL_CUDA.md).
+
 ## Quick start
 
 The Python reference requires Python 3.13 or newer and [uv](https://docs.astral.sh/uv/). There
