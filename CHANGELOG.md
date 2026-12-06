@@ -9,6 +9,23 @@ Experimental programming release. No change to the cross-language contract. No c
 guarantees. The reference implementations in Python, Java, PHP and C are unchanged, and all
 existing tests pass unchanged.
 
+### Changed
+
+- The experimental material is split in two. `docs/EXPERIMENTAL_CUDA.md` is now the software
+  plan (kernels, figures, experiments, hardware, status); the theoretical framework moved to the
+  new `docs/EXPERIMENTAL_CUDA_THEORY.md`. The README section describes the program and links to
+  both. The attribution sections are unchanged.
+- `docs/figures/snake-iterations.svg` now plays 64 ticks at 0.3 s each instead of 5 ticks in 6 s,
+  with three panels: the room of the current tick, the snake path, and the knowledge gained per
+  tick and in total against a random-host baseline. A hit adds an information vector that adds a
+  door to the next room.
+- `docs/figures/possibility-sphere.svg` is redrawn around the doors: the two-door circle and the
+  three-door triangle, showing where the informed and random hosts move the bet. Both figures
+  now have an opaque background and a dark-mode palette, so they are readable on GitHub's dark
+  theme.
+- `tools/make_experimental_figures.py` generates both figures deterministically; CI checks that
+  the committed files are current.
+
 ### Added
 
 - `docs/EXPERIMENTAL_CUDA.md`: planning document for the CUDA Possibility Engine, an agnostic

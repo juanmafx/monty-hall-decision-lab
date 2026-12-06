@@ -4,6 +4,10 @@
 > no reproducibility guarantees across devices. Intended as a research sketch that extends the
 > decision lab into an agnostic knowledge-generation model.
 
+This is the software plan. The conceptual framework (constraint as leverage, the possibility
+sphere, the analogy with one-way quantum computation, the agnostic knowledge-generation model)
+is in [EXPERIMENTAL_CUDA_THEORY.md](EXPERIMENTAL_CUDA_THEORY.md).
+
 ## Attribution — this is not the author's creation
 
 To be direct: **this engine is not the author's creation.** It is the result of the work of the
@@ -53,107 +57,35 @@ speed-up. What it does realise is a classical, GPU-scale implementation of the s
 describes and the course formalises: a sequence of observations against a population of
 hypotheses, restricted by the world, reanalysed each tick.
 
+## What the program computes
+
+Input: a sequence of openings and a set of candidate host policies (informed, random, biased,
+adversarial). Output, per tick: the posterior over hidden doors, the posterior over host
+policies, and the margin of correctness in bits,
+
+```
+margin(t) = log2(N(t)) - H(bet(t))
+```
+
+where `N(t)` is the number of doors still open and `H` is the Shannon entropy of the bet. The
+derivation and interpretation are in the theory document.
+
 ## Figures
 
-### Possibility Sphere (adapted from the Bloch sphere)
-
-For two doors, the engine's state space is a classical analogue of the Bloch sphere. For `N`
-doors it is the probability simplex of dimension `N - 1`. The vertices are certainty on a single
-door, the barycentre is the uniform bet (equivalent to chance), and the current bet is a point
-inside the simplex.
-
-![Possibility Sphere](figures/possibility-sphere.svg)
-
-### Snake in possibility space
-
-Each tick: one door is opened by the world, one door is chosen by the engine, the tail grows by
-one segment. The margin of correctness (bits gained) accumulates on the right.
-
-![Snake iterations](figures/snake-iterations.svg)
-
-## Purpose
-
-The reference lab answers one question exactly: given a host policy and a strategy, what is the
-probability of winning? The experimental CUDA engine asks a different question, continuous in
-time:
-
-> If possibilities keep branching, and the real world keeps opening doors, how fast does the
-> **margin of correctness** grow, and under what constraints on the host does it grow at all?
-
-The engine sustains a large population of bets in parallel on the GPU, lets the world open doors
-against them, and after every revelation **regathers, retraces and reanalyses** the surviving
-possibility space. The same computation that a human mind cannot hold is distributed across
-hundreds of thousands of threads and run as a loop.
-
-## Core concept
-
-The engine is the computational form of a single statement:
-
-> Possibilities are generated. The world opens a door. The comparison between bet and revelation
-> produces information that belonged to neither side alone. That information closes doors and
-> opens others. The loop repeats. The margin of correctness is the sum of what the loop has
-> gained.
-
-The constraint under which the door is opened is the lever. When the host is restricted by the
-hidden state (classical Monty Hall), the revelation carries information and the margin grows.
-When the host opens a door at random (Monty Fall), the revelation carries no information and the
-margin does not grow. This is the *constraint as leverage* thesis made measurable.
-
-## Dialectic (shared with the decision lab)
-
-The engine uses only the vocabulary of Monty Hall. No gaming terms.
-
-| Term | Meaning in the engine |
-| --- | --- |
-| Door | A branch of the possibility tree at the current step |
-| Bet | The distribution of weights the engine holds over the open doors |
-| Opened door | The revelation the world delivers, under its restriction |
-| Change | The update of the bet after a revelation |
-| Margin of correctness | The separation between the current bet and chance, measured in bits |
-
-## Structural analogy with the one-way quantum computation model
-
-The one-way model (course Module 1, slides on quantum computation models and gate teleportation)
-prepares an entangled resource state, then drives the computation through a sequence of local
-measurements. The output of each measurement sets the basis of the next. The computation is not
-a chain of unitary gates applied to a fixed state; it is a chain of measurements against a state
-that is consumed as it is read.
-
-The experimental engine borrows that shape:
-
-1. A **resource population** of candidate bets is prepared on the GPU, analogous to the
-   entangled cluster.
-2. The world performs an **opening** — a measurement from the engine's point of view — which
-   selects which bets remain compatible with what was revealed.
-3. The surviving population is **regathered** (compacted), **retraced** (each bet's history of
-   revelations updated), and **reanalysed** (weights recomputed from the posterior).
-4. New branches are grown from the survivors, forming the next resource population.
-5. The loop continues. The output is the posterior over the hidden state and its margin.
-
-The analogy is structural, not physical. The engine is classical. It does not realise
-superposition, entanglement or any quantum speed-up.
-
-## Possibility Sphere
-
-The course presents the Bloch sphere as the geometric locus of all pure states of a single qubit,
-parameterised by two angles. The engine uses a classical analogue: the **possibility sphere**,
-which for `N` open doors is the probability simplex of dimension `N - 1`.
-
-- The vertices are certainty on a single door.
-- The barycentre is the uniform bet, equivalent to chance.
-- The current bet is a point inside the simplex.
-- Every opening projects the point onto a lower-dimensional face; every expansion lifts it back
-  into a larger simplex.
-
-The margin of correctness is the Kullback–Leibler divergence from the current bet to the uniform
-bet, measured in bits:
+Both figures are schematic and generated, not drawn by hand:
 
 ```
-margin(t) = H_0 - H(bet(t))
+python3 -I tools/make_experimental_figures.py          # writes docs/figures/
+python3 -I tools/make_experimental_figures.py --check  # fails if the committed files differ
 ```
 
-where `H_0 = log2(N(t))` is the entropy of the uniform bet over the current door set and
-`H(bet(t))` is the Shannon entropy of the current bet.
+- `docs/figures/possibility-sphere.svg`: where the bet sits before and after a door opens, for
+  two doors (circle) and three doors (triangle).
+- `docs/figures/snake-iterations.svg`: 64 ticks of the loop, with the room of each tick, the
+  snake path, and the knowledge gained per tick and in total.
+
+How to read them is explained in
+[EXPERIMENTAL_CUDA_THEORY.md](EXPERIMENTAL_CUDA_THEORY.md#reading-the-figures).
 
 ## Kernel architecture (sketch)
 
@@ -214,22 +146,6 @@ Retrace and reanalyse together let the engine answer a question that the decisio
 **what if the host's restriction changes over time?** The engine does not assume a fixed host; it
 estimates the host's restriction from the pattern of openings and updates both the bet and the
 host model in the same loop.
-
-## Agnostic knowledge-generation model
-
-The engine is agnostic in three senses:
-
-1. **Domain-agnostic.** The only input is a sequence of openings and a candidate set of host
-   policies. Nothing in the kernels depends on what the doors represent.
-2. **Prior-agnostic.** The initial bet is uniform. Any prior can be loaded, but the engine does
-   not need one.
-3. **Model-agnostic.** The host policy is itself a parameter the engine infers. The engine does
-   not assume classical Monty Hall; it treats *informed*, *random*, *biased* and *adversarial*
-   as competing hypotheses and lets the loop decide which one the world is playing.
-
-The output is not a single answer. It is the posterior over hidden states, the posterior over
-host policies, and the margin of correctness at each tick. The margin is the measurable form of
-**knowledge gained per cycle**, in bits.
 
 ## Intended experiments
 

@@ -1,62 +1,76 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 440" width="520" height="440" font-family="-apple-system, system-ui, 'Segoe UI', sans-serif">
-  <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#111"/>
-    </marker>
-    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2E3A8C"/>
-    </marker>
-  </defs>
-
-  <style>
-    .lbl   { font-size: 15px; fill: #111; }
-    .state { font-size: 15px; fill: #2E3A8C; font-style: italic; }
-    .cap   { font-size: 12px; fill: #555; }
-    .ttl   { font-size: 16px; fill: #111; font-weight: 700; }
-  </style>
-
-  <text x="20" y="28" class="ttl">Possibility Sphere (2-door case, adapted from the Bloch sphere)</text>
-
-  <!-- sphere -->
-  <circle cx="230" cy="240" r="150" fill="none" stroke="#111" stroke-width="1.5"/>
-  <!-- equator -->
-  <ellipse cx="230" cy="240" rx="150" ry="38" fill="none" stroke="#111" stroke-width="1" stroke-dasharray="5 4"/>
-
-  <!-- z axis -->
-  <line x1="230" y1="400" x2="230" y2="70" stroke="#111" stroke-width="1" marker-end="url(#arrow)"/>
-  <text x="238" y="68" class="lbl">z</text>
-
-  <!-- y axis -->
-  <line x1="230" y1="240" x2="410" y2="285" stroke="#111" stroke-width="1" marker-end="url(#arrow)"/>
-  <text x="415" y="288" class="lbl">y</text>
-
-  <!-- x axis -->
-  <line x1="230" y1="240" x2="110" y2="310" stroke="#111" stroke-width="1" marker-end="url(#arrow)"/>
-  <text x="95" y="322" class="lbl">x</text>
-
-  <!-- pole labels -->
-  <circle cx="230" cy="90" r="3" fill="#111"/>
-  <text x="200" y="78" class="state">|door_1⟩</text>
-
-  <circle cx="230" cy="390" r="3" fill="#111"/>
-  <text x="200" y="415" class="state">|door_2⟩</text>
-
-  <!-- bet vector -->
-  <line x1="230" y1="240" x2="325" y2="145" stroke="#2E3A8C" stroke-width="2" marker-end="url(#arrow-blue)"/>
-  <text x="330" y="140" class="state">|bet⟩</text>
-
-  <!-- theta angle arc -->
-  <path d="M 230 160 A 80 80 0 0 1 285 190" fill="none" stroke="#111" stroke-width="1"/>
-  <text x="250" y="178" class="lbl">θ</text>
-
-  <!-- phi angle arc on equator -->
-  <path d="M 290 253 A 60 15 0 0 1 320 247" fill="none" stroke="#111" stroke-width="1"/>
-  <text x="295" y="262" class="lbl">φ</text>
-
-  <!-- projection dashed -->
-  <line x1="325" y1="145" x2="325" y2="257" stroke="#2E3A8C" stroke-width="1" stroke-dasharray="3 3" opacity="0.6"/>
-  <line x1="230" y1="240" x2="325" y2="257" stroke="#2E3A8C" stroke-width="1" stroke-dasharray="3 3" opacity="0.6"/>
-
-  <!-- caption -->
-  <text x="20" y="430" class="cap">|bet⟩ = cos(θ/2) |door_1⟩ + e^(iφ) sin(θ/2) |door_2⟩  —  classical reading: weights p₁ = cos²(θ/2), p₂ = sin²(θ/2)</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="532" viewBox="0 0 980 532" role="img" aria-label="Possibility sphere: where the bet sits before and after a door opens">
+<title>Possibility sphere: where the bet sits before and after a door opens</title>
+<style>
+.surface { fill: #fcfcfb; }
+.panel { fill: #f4f3ef; stroke: #e1e0d9; stroke-width: 1; }
+.title { fill: #0b0b0b; font: 600 17px sans-serif; }
+.subtitle { fill: #52514e; font: 13px sans-serif; }
+.h { fill: #0b0b0b; font: 600 14px sans-serif; }
+.label { fill: #52514e; font: 12px sans-serif; }
+.small { fill: #52514e; font: 11px sans-serif; }
+.big { fill: #0b0b0b; font: 600 22px sans-serif; }
+.mid { fill: #0b0b0b; font: 600 15px sans-serif; }
+.tick { fill: #898781; font: 11px sans-serif; }
+.grid { stroke: #e1e0d9; stroke-width: 1; }
+.axis { stroke: #898781; stroke-width: 1.2; fill: none; }
+.ref { stroke: #898781; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; }
+.door { fill: #ffffff; stroke: #52514e; stroke-width: 1.5; }
+.opened { fill: #e1e0d9; stroke: #b5b4ac; stroke-width: 1.2; }
+.cross { stroke: #a3a29a; stroke-width: 2; }
+.pick { fill: none; stroke: #0b0b0b; stroke-width: 2; stroke-dasharray: 3 2; }
+.head { fill: #2a78d6; stroke: #0d366b; stroke-width: 1.5; }
+.ok { fill: #1baf7a; stroke: #1baf7a; }
+.miss { fill: #eb6834; stroke: #eb6834; }
+.vec { fill: #6250d6; stroke: #6250d6; }
+.know { fill: none; stroke: #2a78d6; stroke-width: 2.5; stroke-linejoin: round; }
+.bar { fill: #9ec5f4; }
+.body { stroke: #6250d6; stroke-width: 4; stroke-linecap: round; opacity: 0.55; }
+.ring { fill: none; stroke: #0b0b0b; stroke-width: 2.5; }
+.ink { fill: #0b0b0b; } .inkline { stroke: #0b0b0b; }
+.white { fill: #ffffff; font: 600 11px sans-serif; }
+.sphere { fill: #eaf2fc; stroke: #2a78d6; stroke-width: 2; }
+.face { fill: #eaf2fc; stroke: #2a78d6; stroke-width: 2; }
+.edge { stroke: #1baf7a; stroke-width: 6; stroke-linecap: round; opacity: 0.6; }
+@media (prefers-color-scheme: dark) {
+  .surface { fill: #1a1a19; } .panel { fill: #232322; stroke: #383835; }
+  .title, .h, .big, .mid { fill: #f0efec; } .subtitle, .label, .small { fill: #c3c2b7; }
+  .grid { stroke: #2c2c2a; } .axis { stroke: #898781; }
+  .door { fill: #2c2c2a; stroke: #c3c2b7; } .opened { fill: #383835; stroke: #52514e; }
+  .cross { stroke: #6b6a64; } .pick { stroke: #f0efec; }
+  .head { fill: #3987e5; stroke: #b7d3f6; }
+  .ok { fill: #199e70; stroke: #199e70; } .miss { fill: #d95926; stroke: #d95926; }
+  .vec { fill: #9085e9; stroke: #9085e9; } .know { stroke: #5598e7; } .bar { fill: #2a4f7d; }
+  .body { stroke: #9085e9; } .ring { stroke: #f0efec; }
+  .ink { fill: #f0efec; } .inkline { stroke: #f0efec; }
+  .sphere, .face { fill: #1d2f45; stroke: #5598e7; }
+}
+</style>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path class="ink" d="M 0 0 L 10 5 L 0 10 z"/></marker><marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path class="head" d="M 0 0 L 10 5 L 0 10 z"/></marker></defs>
+<rect class="surface" width="980" height="532"/>
+<text x="24" y="32" class="title">Possibility sphere: where the bet sits, and how the host's door moves it</text>
+<text x="24" y="54" class="subtitle">Every point is a bet over the doors. A corner is certainty, the centre is chance. Opening a door moves the bet; how far depends on the host's constraint.</text>
+<rect class="panel" x="500" y="72" width="456" height="444" rx="8"/>
+<text x="516" y="98" class="h">B. Three doors: the bet lives in a triangle</text>
+<path class="face" d="M 575.0 396.0 L 885.0 396.0 L 730.0 127.5 z"/><line class="edge" x1="575.0" y1="396.0" x2="885.0" y2="396.0"/>
+<rect class="door" x="564.0" y="380.0" width="22" height="32" rx="2"/>
+<text x="575.0" y="450.0" class="mid" text-anchor="middle">door 1</text>
+<text x="575.0" y="465.0" class="small" text-anchor="middle">your bet</text>
+<rect class="door" x="874.0" y="380.0" width="22" height="32" rx="2"/>
+<text x="885.0" y="450.0" class="mid" text-anchor="middle">door 2</text>
+<rect class="opened" x="719.0" y="111.5" width="22" height="32" rx="2"/>
+<line class="cross" x1="723.0" y1="119.5" x2="737.0" y2="135.5"/><line class="cross" x1="737.0" y1="119.5" x2="723.0" y2="135.5"/>
+<text x="748.0" y="125.5" class="mid" text-anchor="start">door 3</text>
+<text x="748.0" y="140.5" class="small" text-anchor="start">opened by host</text>
+<line class="axis" x1="730.0" y1="306.5" x2="730.0" y2="388.0" stroke-dasharray="5 4" marker-end="url(#arr)"/><line x1="730.0" y1="306.5" x2="778.7" y2="387.0" stroke="#2a78d6" stroke-width="2.5" marker-end="url(#arr-b)"/><circle class="ink" cx="730.0" cy="306.5" r="6"/><text x="742.0" y="300.5" class="label">start: (1/3, 1/3, 1/3) = chance</text><circle class="ink" cx="730.0" cy="396.0" r="5"/><circle class="head" cx="781.7" cy="396.0" r="7"/><text x="720.0" y="420.0" class="label" text-anchor="end">random host: (1/2, 1/2, 0)</text><text x="793.7" y="420.0" class="label" text-anchor="start">informed host: (1/3, 2/3, 0)</text>
+<circle class="head" r="5"><animateMotion dur="3s" repeatCount="indefinite" keyTimes="0;0.25;0.8;1" keyPoints="0;0;1;1" calcMode="linear" path="M 730.0 306.5 L 781.7 396.0"/></circle>
+<text x="516" y="486" class="small">The host opens door 3: the bet falls onto the green edge door 1 - door 2,</text><text x="516" y="502" class="small">which is the circle on the left. With N doors the triangle is an (N - 1)-simplex.</text>
+<rect class="panel" x="24" y="72" width="460" height="444" rx="8"/>
+<text x="40" y="98" class="h">A. Two doors left: the bet is a point on a circle</text>
+<circle class="sphere" cx="200.0" cy="268.0" r="118.0"/>
+<line class="axis" x1="200.0" y1="150.0" x2="200.0" y2="386.0" stroke-dasharray="4 4"/><line class="axis" x1="82.0" y1="268.0" x2="318.0" y2="268.0" stroke-dasharray="4 4"/>
+<circle class="ink" cx="200.0" cy="150.0" r="5"/><text x="200.0" y="126.0" class="mid" text-anchor="middle">door 1 certain</text><text x="200.0" y="141.0" class="small" text-anchor="middle">p = (1, 0)</text>
+<circle class="ink" cx="200.0" cy="386.0" r="5"/><text x="200.0" y="408.0" class="mid" text-anchor="middle">door 2 certain</text><text x="200.0" y="423.0" class="small" text-anchor="middle">p = (0, 1)</text>
+<circle class="ink" cx="311.3" cy="228.7" r="4"/><text x="321.3" y="224.7" class="label">(2/3, 1/3)</text><line class="axis" x1="200.0" y1="268.0" x2="310.0" y2="268.0" marker-end="url(#arr)"/><text x="328.0" y="264.0" class="label">(1/2, 1/2)</text><text x="328.0" y="280.0" class="small">random host, chance</text><line x1="200.0" y1="268.0" x2="305.3" y2="303.3" stroke="#2a78d6" stroke-width="3" marker-end="url(#arr-b)"/><circle class="head" cx="311.3" cy="307.3" r="7"/><text x="321.3" y="313.3" class="label">(1/3, 2/3)</text><text x="321.3" y="329.3" class="small">informed host</text>
+<path d="M 318.0 268.0 A 118.0 118.0 0 0 1 311.3 307.3" fill="none" stroke="#1baf7a" stroke-width="6" stroke-linecap="round"/>
+<text x="40" y="452" class="label">Angle from the top: p(door 2) = sin²(θ/2). The green arc is the</text><text x="40" y="468" class="label">constraint as leverage: 1 - H2(1/3) = 0.082 bits over chance.</text><text x="40" y="500" class="small">Classical analogue of the Bloch sphere (weights, not amplitudes).</text>
 </svg>
