@@ -19,16 +19,21 @@ existing tests pass unchanged.
   floor in the posterior update.
 - README section pointing to the new document.
 
-### Attribution of the quantum-computation framework
+### Attribution — this is not the author's creation
 
-The quantum-computation framework used as structural inspiration (Bloch sphere, universal
-single-qubit rotation, measurement-based one-way computation) is **not** the author's work. It
-is the content of the course **"One-Way Quantum Computation"** offered by **Saint Petersburg
-State University** on Coursera
-(<https://www.coursera.org/learn/one-way-quantum-computation/home/welcome>), taught by Sergei
-Korolev, Evgenii Vashukevich and Tatiana Golubeva. Juan Manuel Ramallo is currently enrolled in
-that course. The engine itself is classical; the author's contribution is the mapping from the
-course's dialectic to the Monty Hall decision lab and its CUDA implementation plan.
+This engine is not the author's creation. Two debts are declared.
+
+- **Saint Petersburg State University, "One-Way Quantum Computation"** (Coursera, taught by
+  Korolev, Vashukevich and Golubeva). Source of the quantum-computation framework used as
+  structural inspiration. Juan Manuel Ramallo is currently enrolled in this course.
+  <https://www.coursera.org/learn/one-way-quantum-computation/home/welcome>
+- **David Deutsch**, *The Beginning of Infinity* (Viking, 2011), given as recommended
+  bibliography in the course. Source of the observer-dependent reading of reality (reality is
+  bound to time and space; there are as many realities as observer-moments) and of the dynamic
+  reading of the lab's hypothetical optimum.
+
+The engine itself is classical; the author's contribution is the mapping from these sources to
+the Monty Hall decision lab and its CUDA implementation plan.
 
 ### Figures
 

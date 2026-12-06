@@ -4,22 +4,54 @@
 > no reproducibility guarantees across devices. Intended as a research sketch that extends the
 > decision lab into an agnostic knowledge-generation model.
 
-## Attribution — the quantum-computation framework is not the author's work
+## Attribution — this is not the author's creation
 
-The quantum-computation framework used as structural inspiration for this engine — the single
-qubit, superposition of basis states, the Bloch-sphere representation, the universal single-qubit
-rotation and the measurement-based (one-way) computation scheme — is **not** the author's work.
-It is the content of the course **"One-Way Quantum Computation"**, offered on Coursera by
-**Saint Petersburg State University**, taught by Sergei Korolev, Evgenii Vashukevich and Tatiana
-Golubeva:
+To be direct: **this engine is not the author's creation.** It is the result of the work of the
+author's teachers and of the writers whose books have been placed in front of him by that course.
+The author's own contribution is limited to:
+
+1. Mapping the course's dialectic to the Monty Hall decision lab.
+2. Writing the CUDA implementation plan that reproduces the shape on classical GPU hardware.
+
+The two main debts are declared below.
+
+### Source 1 — Saint Petersburg State University, "One-Way Quantum Computation"
+
+The quantum-computation framework used as structural inspiration — the single qubit,
+superposition of basis states, the Bloch-sphere representation, the universal single-qubit
+rotation, the measurement-based (one-way) computation scheme, entanglement, quantum
+teleportation and gate teleportation — is the content of the course **"One-Way Quantum
+Computation"**, offered on Coursera by **Saint Petersburg State University**, taught by Sergei
+Korolev, Evgenii Vashukevich and Tatiana Golubeva:
 
 - Course page: <https://www.coursera.org/learn/one-way-quantum-computation/home/welcome>
-- Module 1 slide deck (used in this document): *Quantum Computing: Modern Principles and Models*
+- Module 1 slide deck used here: *Quantum Computing: Modern Principles and Models*
 
-Juan Manuel Ramallo is **currently enrolled** in that course and uses its material as the
-structural analogy for the engine. The engine itself is classical. It does not realise
-superposition, entanglement or any quantum speed-up. The author's contribution is the mapping
-from the course's dialectic to the Monty Hall decision lab and its CUDA implementation plan.
+Juan Manuel Ramallo is **currently enrolled** in that course.
+
+### Source 2 — David Deutsch, "The Beginning of Infinity"
+
+The course's recommended bibliography includes **David Deutsch**, *The Beginning of Infinity:
+Explanations That Transform the World* (Viking, 2011). Reading it has reshaped the way the
+author understands how possibilities are formed and compared. Three ideas from Deutsch are
+carried into the engine, explicitly:
+
+1. **Reality is not a single generic stable event.** It is bound to time and to space. There
+   are as many realities as there are observer-moments. The engine treats the world as a
+   stream of local observations, not as a fixed scene to be uncovered.
+2. **Explanations are what matter.** A revelation is informative only if the restriction under
+   which it was produced can be explained. An opening with no explanation (Monty Fall) carries
+   no information, even when the door is the same. This is the formal content of *constraint
+   as leverage*.
+3. **The hypothetical optimum is dynamic.** The lab's own *hypothetical optimum parabola* (see
+   the main README and `docs/THEORY.md`) is not a fixed figure in the engine; its vertex moves
+   as the host's restriction is re-estimated at every tick. The optimum is in constant motion,
+   and the engine is built to follow it rather than to find it once.
+
+The engine itself is classical. It does not realise superposition, entanglement or any quantum
+speed-up. What it does realise is a classical, GPU-scale implementation of the shape Deutsch
+describes and the course formalises: a sequence of observations against a population of
+hypotheses, restricted by the world, reanalysed each tick.
 
 ## Figures
 
@@ -255,17 +287,33 @@ mode that treats the reference as the oracle and the engine as the subject under
 
 ## References
 
+Primary sources — the ones this engine is built on. The author does not claim authorship of
+either framework.
+
 1. **Korolev S., Vashukevich E., Golubeva T.** *One-Way Quantum Computation.* Online course
    offered by **Saint Petersburg State University** on Coursera.
    <https://www.coursera.org/learn/one-way-quantum-computation/home/welcome>.
    Module 1, *Quantum Computing: Modern Principles and Models*, is the specific source of the
-   quantum-computation framework used here as structural inspiration (Bloch sphere, universal
-   single-qubit rotation, measurement-based one-way computation, entanglement, quantum
-   teleportation and gate teleportation). **Juan Manuel Ramallo is currently enrolled in this
-   course; the framework is not his work.**
-2. Rosenthal J. S. *Monty Hall, Monty Fall, Monty Crawl.* Math Horizons, 2008.
-3. Grover L. K. *A fast quantum mechanical algorithm for database search.* STOC 1996.
-4. Nayak C., Simon S. H., Stern A., Freedman M., Das Sarma S. *Non-Abelian anyons and
+   quantum-computation framework used here as structural inspiration. Juan Manuel Ramallo is
+   currently enrolled in this course.
+2. **Deutsch, David.** *The Beginning of Infinity: Explanations That Transform the World.*
+   Viking, 2011. Given as recommended bibliography in the course above. Source of the
+   observer-dependent reading of reality, the primacy of explanations over bare observations,
+   and the dynamic reading of the optimum.
+
+Further reading cited in the text.
+
+3. Rosenthal J. S. *Monty Hall, Monty Fall, Monty Crawl.* Math Horizons, 2008.
+4. Grover L. K. *A fast quantum mechanical algorithm for database search.* STOC 1996.
+5. Nayak C., Simon S. H., Stern A., Freedman M., Das Sarma S. *Non-Abelian anyons and
    topological quantum computation.* Rev. Mod. Phys. 80, 1083 (2008).
-5. Milne D. F., Korolkova N. V., van Loock P. *Universal quantum computation with
+6. Milne D. F., Korolkova N. V., van Loock P. *Universal quantum computation with
    continuous-variable Abelian anyons.* Phys. Rev. A 85, 052325 (2012).
+
+## Acknowledgments
+
+To the teachers of the Saint Petersburg State University course — Korolev, Vashukevich and
+Golubeva — whose lectures make the quantum-computation framework legible; and to David Deutsch,
+whose book widened the author's view of how possibilities are formed and compared. Any new
+universe of possibility this engine opens over deep data analysis on CUDA is theirs first, and
+the author's only in the specific act of translation.

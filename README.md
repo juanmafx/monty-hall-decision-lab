@@ -109,17 +109,29 @@ them, and after every revelation **regathers, retraces and reanalyses** the surv
 space. The margin of correctness grows only when the host's revelation is constrained by the
 hidden state — the *constraint as leverage* thesis made measurable.
 
-### Attribution of the quantum-computation framework
+### Attribution — this is not the author's creation
 
-**The quantum-computation framework and its formalism (Bloch sphere, superposition, universal
-single-qubit rotation, measurement-based one-way computation) are NOT the author's work.** They
-are the content of the course **"One-Way Quantum Computation"**, offered by **Saint Petersburg
-State University** on Coursera
-([coursera.org/learn/one-way-quantum-computation](https://www.coursera.org/learn/one-way-quantum-computation/home/welcome)),
-taught by Sergei Korolev, Evgenii Vashukevich and Tatiana Golubeva. Juan Manuel Ramallo is
-**currently enrolled** in that course and uses its material as the structural inspiration for
-this experimental engine. The engine itself is classical; it borrows the dialectical shape from
-the course and reproduces it on GPU hardware. No quantum speed-up is claimed.
+To be direct: **this engine is not the author's creation.** It is the result of the work of his
+teachers and of the writers whose books have been placed in front of him by that course. Two
+debts are declared explicitly.
+
+- **Saint Petersburg State University, "One-Way Quantum Computation"** (Coursera, taught by
+  Sergei Korolev, Evgenii Vashukevich and Tatiana Golubeva). Source of the Bloch-sphere
+  representation, the universal single-qubit rotation and the measurement-based one-way
+  computation scheme used here as structural inspiration. Juan Manuel Ramallo is currently
+  enrolled in this course.
+  <https://www.coursera.org/learn/one-way-quantum-computation/home/welcome>
+- **David Deutsch**, *The Beginning of Infinity: Explanations That Transform the World* (Viking,
+  2011), given as recommended bibliography in the course. Source of the observer-dependent
+  reading of reality — reality is not a single stable event; it is bound to time and space, and
+  there are as many realities as observer-moments — and of the dynamic reading of the optimum:
+  the lab's own *hypothetical optimum parabola* is treated by the engine as a moving figure,
+  re-estimated at every tick, not as a fixed target.
+
+The author's contribution is limited to the mapping from these sources to the Monty Hall
+decision lab and to the CUDA implementation plan. The engine itself is classical; no quantum
+speed-up is claimed. Any new universe of possibility this engine opens over deep data analysis
+on CUDA is theirs first, and the author's only in the specific act of translation.
 
 ### Possibility Sphere (adapted from the Bloch sphere)
 
