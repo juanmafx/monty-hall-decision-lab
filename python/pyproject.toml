@@ -18,7 +18,7 @@ monty-lab = "monty_hall.lab.cli:entry_point"
 
 [dependency-groups]
 dev = [
-    "hypothesis==6.170.17",
+    "hypothesis==6.170.29",
     "jsonschema==4.26.0",
     "mypy==2.4.1",
     "pytest==9.2.0",
