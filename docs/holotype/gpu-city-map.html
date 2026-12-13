@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPU city map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, technical explainer
+   IDEA a city transit map: SMs are neighbourhoods, L2 the central market, VRAM the docks, PCIe the bridge to another city
+   PICTURE the full chip drawn as a city plan, clickable down to one SM
+   COLOUR white ground, black ink, metro lines: blue compute, amber L2, red memory, green PCIe
+   TYPE Figtree 800 + Figtree
+   LAYOUT modest title, map full width under it, then three working sections and a datasheet; phone stacks the same order */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#0b0d12,#eef1f6);--mute:light-dark(#555c6b,#9ea7b6);--line:light-dark(#e2e5eb,#262c37);--soft:light-dark(#f3f5f9,#151a22);--blue:#0a5cff;--blue-s:light-dark(#dde8ff,#13254d);--amber:#ffb400;--amber-s:light-dark(#fff2cc,#3a2d08);--red:#e6261f;--red-s:light-dark(#fde2e1,#3d1514);--green:#00a05a;--green-s:light-dark(#d7f2e4,#0e2f20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px}
+h2{font-weight:800;font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.02em;margin:0 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{color:var(--mute);font-size:17px}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 10px}
+button{font:600 15px Figtree,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--soft)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button.go{background:var(--blue);border-color:var(--blue);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-left:auto}
+.legend i{display:inline-block;width:22px;height:6px;border-radius:3px;vertical-align:middle;margin-right:6px}
+.fig{position:relative;height:580px;border-radius:16px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:900px){.fig{height:600px}}
+@media(max-width:600px){.fig{height:640px}}
+svg text{font-family:Figtree,system-ui,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.t-d{font-size:13px;font-weight:600;fill:var(--ink)}
+.t-s{font-size:13px;fill:var(--mute)}
+.t-in{font-size:13px;font-weight:600;fill:#fff;stroke:none}
+.t-dk{font-size:14px;font-weight:800;fill:#0b0d12;stroke:none}
+.t-q{font-size:14px;font-weight:800;fill:var(--ink)}
+.sm{fill:var(--blue);cursor:pointer;transition:fill .35s}
+.sm.idle{fill:var(--blue-s)}
+.sm:hover{fill:var(--ink)}
+.sm.sel{stroke:var(--red);stroke-width:3}
+.road{stroke:var(--amber);stroke-width:3;opacity:.55}
+.mroad{stroke:var(--red);stroke-width:2;opacity:.35}
+.flow{stroke-dasharray:14 10;animation:flow .6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-24}}
+@media(prefers-reduced-motion:reduce){.sm{transition:none}.flow{animation:none}}
+.cap{font-size:15px;color:var(--mute);margin-top:12px;max-width:80ch;min-height:3.2em}
+.rows{display:grid;gap:10px;margin-top:18px}
+.row{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) max-content;gap:6px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row b{display:block;font-size:16px}
+.row small{color:var(--mute);font-size:14px}
+.track{height:14px;background:var(--soft);border-radius:7px;overflow:hidden}
+.track span{display:block;height:100%;border-radius:7px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.num small{display:block}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) max-content}.row .track{grid-column:1/-1;grid-row:2}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px 48px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:18px}
+.lanes{display:grid;grid-template-columns:repeat(32,minmax(0,1fr));gap:3px;margin:6px 0 14px}
+@media(max-width:700px){.lanes{grid-template-columns:repeat(16,minmax(0,1fr))}}
+.lanes i{height:22px;border-radius:4px;background:var(--line)}
+.lanes i.s{background:var(--blue)}
+.lanes i.w{background:var(--amber)}
+.lanes i.off{background:repeating-linear-gradient(45deg,var(--line) 0 3px,transparent 3px 6px);outline:1px solid var(--line)}
+.lab{font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:12px}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+.out{font-size:22px;font-weight:800;margin-top:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:16px}
+th{text-align:left;font-size:14px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:2px solid var(--ink)}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:16px}
+.specs div{background:var(--bg);padding:14px 16px}
+.specs b{display:block;font-size:24px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.specs span{font-size:14px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+.note a{color:inherit}
+.loop{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px 32px;margin-top:18px}
+@media(max-width:860px){.loop{grid-template-columns:minmax(0,1fr)}}
+.stations{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:20px 0 6px}
+.stations::before{content:"";position:absolute;left:7%;right:7%;top:11px;height:6px;border-radius:3px;background:var(--line)}
+.st{position:relative;text-align:center;font-size:13px;font-weight:600;color:var(--mute);line-height:1.25}
+.st i{display:block;width:28px;height:28px;margin:0 auto 6px;border-radius:50%;background:var(--bg);border:5px solid var(--line);transition:background .3s,border-color .3s,box-shadow .3s}
+.st.done i{border-color:var(--blue)}
+.st.on i{border-color:var(--blue);background:var(--blue);box-shadow:0 0 0 6px color-mix(in srgb,var(--blue) 25%,transparent)}
+.st.on{color:var(--ink)}
+@media(max-width:700px){.st span{display:none}}
+.stage{min-height:4.8em;margin-top:8px}
+.stage b{font-size:22px;font-weight:800;display:block}
+.stage span{color:var(--mute)}
+.real{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:16px}
+.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 6px}
+.door{position:relative;height:130px;border-radius:12px 12px 4px 4px;background:var(--bg);border:2px solid var(--ink);overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:8px 4px;transition:background .4s,border-color .4s}
+.door .ex{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--blue-s);transition:height .6s}
+.door b,.door em{position:relative}
+.door b{font-size:24px;font-weight:800}
+.door em{font-size:13px;font-style:normal;color:var(--mute);white-space:nowrap}
+.door.open{background:var(--green);border-color:var(--green);animation:pop .5s}
+.door.open b,.door.open em{color:#fff}
+.door.open .ex{opacity:.2}
+@keyframes pop{40%{transform:scale(1.08)}}
+.bridge{position:relative;height:10px;border-radius:5px;background:var(--green-s);margin:12px 0 4px;overflow:hidden}
+.bridge::after{content:"";position:absolute;top:0;left:-30%;width:30%;height:100%;border-radius:5px;background:var(--green)}
+.bridge.go::after{animation:cross .6s ease-in forwards}
+@keyframes cross{to{left:100%}}
+.meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter b{display:block;height:100%;width:0;background:var(--red);transition:width .6s}
+.hist{display:flex;flex-wrap:wrap;gap:4px;min-height:28px;margin-top:6px}
+.hist b{width:26px;height:26px;border-radius:6px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:13px}
+.hist b:last-child{background:var(--green);color:#fff}
+.hist span{color:var(--mute);font-size:14px}
+.kv{display:flex;justify-content:space-between;align-items:end;gap:12px;font-size:14px;margin:12px 0 6px}
+.kv strong{font-size:26px;font-weight:800}
+.kv small{color:var(--mute)}
+.board{position:relative;overflow:hidden;margin-top:8px}
+.br{position:absolute;left:0;right:0;top:0;height:42px;display:grid;grid-template-columns:24px 62px minmax(0,1fr) 70px 82px;gap:8px;align-items:center;padding:0 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line);transform:translate(var(--x,0px),var(--y,0px));transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .45s,background .3s,border-color .3s;font-size:14px;overflow:hidden}
+.br.new{--x:-40px;opacity:0}
+.br.dead{--x:60px;opacity:0;background:var(--red-s);border-color:var(--red)}
+.br.hit{border-color:var(--green)}
+.br.valid{background:var(--green-s);border:2px solid var(--green)}
+.rk{font-weight:800}
+.bid{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.dd i{font-style:normal;font-size:13px;text-align:center;border-radius:5px;padding:3px 0;background:color-mix(in srgb,var(--blue) var(--p),var(--bg));white-space:nowrap}
+.res{font-weight:700;white-space:nowrap}
+.br.hit .res{color:var(--green)}
+.br.miss .res{color:var(--red)}
+.sc{text-align:right;white-space:nowrap;color:var(--mute);font-variant-numeric:tabular-nums}
+.sc b{color:var(--ink)}
+.run{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--blue)}
+.br.running .run{animation:runw 1.1s ease forwards;animation-delay:var(--d,0ms)}
+@keyframes runw{to{width:100%}}
+@media(max-width:520px){.br{grid-template-columns:20px minmax(0,1fr) 58px 66px;gap:6px;padding:0 8px}.bid{display:none}}
+@media(prefers-reduced-motion:reduce){.br,.door .ex,.meter b{transition:none}.door.open,.bridge.go::after{animation:none}.br.running .run{animation:none;width:100%}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;border:0;padding:4px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:400;font-size:13px}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>The RTX 5090 as a city</h1>
+      <p class="lede">170 neighbourhoods do the work. The farther a piece of data travels, the longer every resident waits. Click any square to walk inside it.</p>
+    </div>
+  </div>
+  <div class="bar">
+    <button id="bCity" aria-pressed="true">City</button>
+    <button id="bSm" aria-pressed="false">Neighbourhood</button>
+    <button id="bGo" class="go">Launch a kernel</button>
+    <div class="legend"><span><i style="background:var(--blue)"></i>Compute</span><span><i style="background:var(--amber)"></i>L2 cache</span><span><i style="background:var(--red)"></i>VRAM</span><span><i style="background:var(--green)"></i>PCIe to CPU</span></div>
+  </div>
+  <div class="fig" id="map"><svg role="img" aria-label="Map of the GPU drawn as a city"></svg></div>
+  <p class="cap" id="cap"></p>
+</div></section>
+
+<section class="band" id="loop" style="border-top:1px solid var(--line)"><div class="wrap">
+  <h2>The door loop, running on the chip</h2>
+  <p>One full cycle of the recurring Monty Hall. Branches bet on the next door, reality opens one, the branches that gave it too little weight are pruned, and the survivors are ranked and seed the next doors. Each step says where on the chip it happens.</p>
+  <div class="bar">
+    <button id="lpPlay" aria-pressed="true">Pause</button>
+    <button id="lpStep">Step</button>
+    <button id="lpSpd">Speed 1×</button>
+    <button id="lpReset">Reset</button>
+    <div class="legend"><span>Cycle <strong id="lpGen" style="color:var(--ink)">0</strong></span></div>
+  </div>
+  <div class="stations" id="lpSt"></div>
+  <div class="stage" aria-live="polite"><b id="lpStage"></b><span id="lpWhy"></span></div>
+  <div class="loop">
+    <div class="real">
+      <div class="lab"><span>Doors opened so far</span></div>
+      <div class="hist" id="lpHist"></div>
+      <div class="lab" style="margin-top:14px"><span>Reality, across the bridge</span><span id="lpReal"></span></div>
+      <div class="bridge" id="lpBridge"></div>
+      <div class="doors">
+        <div class="door"><div class="ex"></div><b>A</b><em>0% expected</em></div>
+        <div class="door"><div class="ex"></div><b>B</b><em>0% expected</em></div>
+        <div class="door"><div class="ex"></div><b>C</b><em>0% expected</em></div>
+      </div>
+      <p class="note" style="margin:0">Blue fill: how much the branches together expected each door.</p>
+      <div class="kv"><span>Surprise of this reality</span><span id="lpSurT">0 bits</span></div>
+      <div class="meter"><b id="lpSur"></b></div>
+      <p id="lpExp" style="font-size:14px;margin:8px 0 0;min-height:2.8em"></p>
+      <div class="kv"><span>Margin of accuracy, leading branch<br><small id="lpAccN">no cycles yet</small></span><strong id="lpAcc">0%</strong></div>
+    </div>
+    <div>
+      <div class="lab"><span>Branches, ranked by accumulated score</span><span id="lpCut"></span></div>
+      <div class="board" id="lpBoard"></div>
+      <p class="note">Score is bits gained over a blind bet: log₂ of three times the probability a branch gave the opened door, added up over cycles. Reality here is simulated, a hidden door distribution that drifts every cycle, so yesterday's best branch can fall.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="wrap">
+  <h2>Distance is time</h2>
+  <p>The same request costs a single clock or thousands, depending only on where the data lives. Bars use a log scale, because the real gap is too wide to draw straight.</p>
+  <div class="rows" id="lat"></div>
+  <p class="note">Cycle counts are approximate microbenchmark ranges at about 2.4 GHz, not official NVIDIA figures.</p>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>A warp is a bus with 32 seats</h2>
+    <p>The scheduler never moves one thread alone. It sends a warp of 32 through the same instruction. When all 32 open the same door, the bus makes one trip.</p>
+    <p>As soon as some disagree, the bus drives both routes one after the other, and on each trip the other group's seats ride empty. Grouping branches that will take the same door, and pruning dead ones, is how you get the full bus back.</p>
+  </div>
+  <div class="panel">
+    <div class="lab"><label for="k">Threads whose door says switch</label><span id="kv"></span></div>
+    <input type="range" id="k" min="0" max="32" value="11">
+    <div class="lab"><span>The warp</span></div>
+    <div class="lanes" id="lw"></div>
+    <div class="lab"><span>Trip 1: threads that stay</span></div>
+    <div class="lanes" id="l1"></div>
+    <div class="lab"><span>Trip 2: threads that switch</span></div>
+    <div class="lanes" id="l2"></div>
+    <div class="out" id="res"></div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="wrap">
+  <h2>Your recurring Monty Hall, mapped onto the city</h2>
+  <p>Each part of the door loop has a natural home on the chip. Constraint as leverage becomes a concrete rule: keep each branch small enough that it never has to leave its neighbourhood.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>In the door loop</th><th>In CUDA</th><th>Where it lives in the city</th></tr></thead>
+    <tbody id="mh"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Datasheet</h2>
+  <div class="specs" id="specs"></div>
+  <p class="note">The city layout is schematic, not the real die floorplan. Figures from the <a href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf">NVIDIA RTX Blackwell architecture whitepaper</a> and the <a href="https://techpowerup.com/gpu-specs/geforce-rtx-5090.c4216">TechPowerUp GPU database</a>.</p>
+</div></section>
+
+<script>
+{
+const SM_PER=[16,16,16,16,16,15,15,15,15,15,15];
+const START=[];let acc=0;SM_PER.forEach(n=>{START.push(acc);acc+=n});
+const GPC_OF=[];SM_PER.forEach((n,k)=>{for(let i=0;i<n;i++)GPC_OF.push(k)});
+let view='city',sel=0;
+const fig=document.getElementById('map'),svg=fig.querySelector('svg'),cap=document.getElementById('cap');
+const bCity=document.getElementById('bCity'),bSm=document.getElementById('bSm'),bGo=document.getElementById('bGo');
+const CAP_CITY='Each square is one SM, a neighbourhood with its own residents (threads). Eleven districts (GPCs) hold all 170. Every district has a road to the central market, the L2 cache, which restocks from 16 memory docks of 2 GB each. The green bridge on the left is PCIe, the only way to the Ryzen CPU and its RAM.';
+function setView(v){view=v;bCity.setAttribute('aria-pressed',v==='city');bSm.setAttribute('aria-pressed',v==='sm');draw()}
+function draw(){const W=fig.clientWidth,H=fig.clientHeight;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=view==='city'?city(W,H):smView(W,H);
+  if(view==='city')cap.textContent=CAP_CITY;
+  else cap.textContent=`SM ${sel+1}, in district (GPC) ${GPC_OF[sel]+1}. Four quarters, each with a warp scheduler that picks one ready warp every clock and sends its 32 threads through the cores together. Registers are each resident's pocket. The square in the middle is shared memory, open to every thread of the same block. Leaving the neighbourhood means a trip to the L2 market or farther.`}
+function district(k,x,y,w,h){
+  let o=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="var(--bg)" stroke="var(--blue)" stroke-width="1.5"/><text x="${x+8}" y="${y+17}" class="t-d">GPC ${k+1}</text>`;
+  const n=SM_PER[k],pad=6,top=24,gp=3;
+  const s=Math.max(5,Math.min((w-2*pad-gp*3)/4,(h-top-pad-gp*3)/4));
+  const gx=x+(w-(4*s+3*gp))/2;
+  for(let i=0;i<n;i++){const id=START[k]+i;o+=`<rect data-sm="${id}" data-o="${i*11+k}" class="sm${id===sel?' sel':''}" x="${gx+(i%4)*(s+gp)}" y="${y+top+Math.floor(i/4)*(s+gp)}" width="${s}" height="${s}" rx="2"/>`}
+  return o}
+function group(ids,gx0,gy0,gx1,gy1,cols,gap,toY){
+  const rows=Math.ceil(ids.length/cols),cw=(gx1-gx0-gap*(cols-1))/cols,ch=(gy1-gy0-gap*(rows-1))/rows;let roads='',o='';
+  ids.forEach((k,i)=>{const r=Math.floor(i/cols),inRow=Math.min(cols,ids.length-r*cols),c=i%cols,off=(cols-inRow)*(cw+gap)/2,x=gx0+off+c*(cw+gap),y=gy0+r*(ch+gap);
+    roads+=`<line x1="${x+cw/2}" y1="${y+ch/2}" x2="${x+cw/2}" y2="${toY}" class="road"/>`;o+=district(k,x,y,cw,ch)});
+  return roads+o}
+function city(W,H){
+  const ph=W<600,m=8,d=ph?30:36,g=ph?36:100;let o='';
+  o+=`<rect x="${m}" y="${m}" width="${W-2*m}" height="${H-2*m}" rx="14" fill="var(--soft)" stroke="var(--line)"/>`;
+  const x0=m+g,x1=W-m-10,n=8,dw=(x1-x0-(n-1)*6)/n;
+  const y0=m+d+22,y1=H-m-d-22,hL=ph?50:58,my=(y0+y1)/2,l2y=my-hL/2;
+  for(let s=0;s<2;s++){const y=s?H-m-d-8:m+8;for(let i=0;i<n;i++){const x=x0+i*(dw+6);
+    o+=`<line x1="${x+dw/2}" y1="${s?y:y+d}" x2="${x+dw/2}" y2="${s?l2y+hL:l2y}" class="mroad"/>`;
+    o+=`<rect x="${x}" y="${y}" width="${dw}" height="${d}" rx="5" fill="var(--red)"/><text x="${x+dw/2}" y="${y+d/2+5}" text-anchor="middle" class="t-in">${dw>44?'2 GB':'2G'}</text>`}}
+  o+=`<path id="pcie" d="M${m} ${my} H${x0+4}" stroke="var(--green)" stroke-width="10" fill="none"/>`;
+  if(ph)o+=`<text transform="translate(${m+22} ${l2y-10}) rotate(-90)" class="t-d">PCIe 5.0 to CPU</text>`;
+  else o+=`<text x="${m+12}" y="${my-14}" class="t-d">PCIe 5.0 x16</text><text x="${m+12}" y="${my+26}" class="t-s">to the CPU</text>`;
+  const cols=ph?3:6,gap=ph?8:12;
+  o+=group([0,1,2,3,4,5],x0,y0,x1,l2y-14,cols,gap,l2y);
+  o+=group([6,7,8,9,10],x0,l2y+hL+14,x1,y1,cols,gap,l2y+hL);
+  o+=`<rect x="${x0}" y="${l2y}" width="${x1-x0}" height="${hL}" rx="8" fill="var(--amber)"/>`;
+  o+=`<text x="${(x0+x1)/2}" y="${my+5}" text-anchor="middle" class="t-dk">${ph?'L2 · 96 MB · central market':'L2 cache · 96 MB · the central market every district shares'}</text>`;
+  return o}
+function smView(W,H){
+  const m=10,wide=W>=900;let o='';
+  o+=`<rect x="${m}" y="${m}" width="${W-2*m}" height="${H-2*m}" rx="14" fill="var(--soft)" stroke="var(--line)"/>`;
+  const ix=m+12,iw=W-2*m-24,qTop=m+12,qH=H*(wide?.52:.58),cols=wide?4:2,rows=wide?1:2,gp=10;
+  const qw=(iw-gp*(cols-1))/cols,qh=(qH-gp*(rows-1))/rows;
+  for(let q=0;q<4;q++){const x=ix+(q%cols)*(qw+gp),y=qTop+Math.floor(q/cols)*(qh+gp);
+    o+=`<rect x="${x}" y="${y}" width="${qw}" height="${qh}" rx="10" fill="var(--blue-s)"/>`;
+    o+=`<text x="${x+10}" y="${y+20}" class="t-q">Quarter ${q+1}</text>`;
+    o+=`<rect x="${x+10}" y="${y+30}" width="${qw-20}" height="26" rx="5" fill="var(--amber)"/>`;
+    o+=`<text x="${x+18}" y="${y+48}" class="t-dk" style="font-weight:600;font-size:13px">Warp scheduler</text>`;
+    [0,1,2].forEach(j=>o+=`<circle cx="${x+qw-22-j*12}" cy="${y+43}" r="4" fill="${['#00a05a','#0b0d12','#0b0d12'][j]}"/>`);
+    o+=`<rect x="${x+10}" y="${y+62}" width="${qw-20}" height="24" rx="5" fill="var(--blue)"/>`;
+    o+=`<text x="${x+18}" y="${y+79}" class="t-in">Registers · 64 KB</text>`;
+    const cy0=y+96,cy1=y+qh-40,cw=qw-20,sx=cw/8,sy=(cy1-cy0)/4,r=Math.max(2.5,Math.min(sx,sy)/2-2);
+    for(let i=0;i<32;i++)o+=`<circle cx="${x+10+sx*(i%8)+sx/2}" cy="${cy0+sy*Math.floor(i/8)+sy/2}" r="${r}" fill="var(--blue)"/>`;
+    o+=`<rect x="${x+10}" y="${y+qh-32}" width="${qw-20}" height="24" rx="5" fill="var(--ink)"/>`;
+    o+=`<text x="${x+18}" y="${y+qh-15}" style="font-size:13px;font-weight:600;fill:var(--bg);stroke:none">Tensor core · 32 CUDA cores</text>`}
+  const py=qTop+qH+14,ph=Math.max(56,(H-py-m-70)*.55),narrow=W<600;
+  o+=`<rect x="${ix}" y="${py}" width="${iw*(narrow?1:.7)}" height="${ph}" rx="10" fill="var(--bg)" stroke="var(--blue)" stroke-width="2"/>`;
+  o+=`<text x="${ix+14}" y="${py+24}" class="t-q">L1 + shared memory · 128 KB</text><text x="${ix+14}" y="${py+44}" class="t-s">the neighbourhood square, shared by one thread block</text>`;
+  const ry=narrow?py+ph+10:py,rx=narrow?ix:ix+iw*.7+10,rw=narrow?iw:iw*.3-10,rh=narrow?30:ph;
+  o+=`<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="10" fill="var(--bg)" stroke="var(--line)"/>`;
+  o+=`<text x="${rx+12}" y="${ry+(narrow?20:24)}" class="t-d">RT core · 4 texture units</text>`;
+  const ly=H-m-40;
+  o+=`<line x1="${ix+iw/2}" y1="${(narrow?ry+rh:py+ph)}" x2="${ix+iw/2}" y2="${ly}" class="road" style="opacity:1;stroke-width:6"/>`;
+  o+=`<rect x="${ix}" y="${ly}" width="${iw}" height="28" rx="6" fill="var(--amber)"/><text x="${ix+iw/2}" y="${ly+19}" text-anchor="middle" class="t-dk">Road to the L2 market, about 300 clocks away</text>`;
+  return o}
+svg.addEventListener('click',e=>{const t=e.target.closest('[data-sm]');if(!t)return;sel=+t.dataset.sm;setView('sm')});
+bCity.onclick=()=>setView('city');bSm.onclick=()=>setView('sm');
+bGo.onclick=()=>{if(view!=='city')setView('city');
+  const els=[...svg.querySelectorAll('.sm')],p=svg.querySelector('#pcie');
+  els.forEach(el=>{el.style.transitionDelay='0ms';el.classList.add('idle')});
+  if(p)p.classList.add('flow');
+  cap.textContent='A kernel launch: the CPU sends a grid of thread blocks over PCIe. The GigaThread engine hands each block to an SM with room, spreading them across every district at once. A block never moves once placed; its threads live and die in that neighbourhood.';
+  setTimeout(()=>{els.forEach(el=>{el.style.transitionDelay=(+el.dataset.o*14)+'ms';el.classList.remove('idle')});
+    setTimeout(()=>{if(p)p.classList.remove('flow')},2800)},80)};
+const ro=new ResizeObserver(draw);ro.observe(fig);
+
+const LAT=[["Registers","In the resident's pocket",1,"1","0.4 ns","var(--blue)"],["Shared memory / L1","The neighbourhood square",30,"about 30","12 ns","var(--blue)"],["L2 cache","The central market",300,"about 300","125 ns","var(--amber)"],["GDDR7 VRAM","The docks",600,"about 600","250 ns","var(--red)"],["CPU RAM over PCIe","Another city, across the bridge",5000,"5,000+","2 µs+","var(--green)"]];
+const mx=Math.log10(5001);
+document.getElementById('lat').innerHTML=LAT.map(r=>`<div class="row"><div><b>${r[0]}</b><small>${r[1]}</small></div><div class="track"><span style="width:${Math.log10(r[2]+1)/mx*100}%;background:${r[5]}"></span></div><div class="num"><b>${r[3]} ${r[2]===1?'clock':'clocks'}</b><small>${r[4]}</small></div></div>`).join('');
+
+let s=7;const perm=[...Array(32).keys()];for(let i=31;i>0;i--){s=s*16807%2147483647;const j=s%(i+1);[perm[i],perm[j]]=[perm[j],perm[i]]}
+const kIn=document.getElementById('k');
+function lanes(){const k=+kIn.value,sw=new Set(perm.slice(0,k));
+  document.getElementById('kv').textContent=k+' of 32';
+  let a='',b='',c='';for(let i=0;i<32;i++){const w=sw.has(i);a+=`<i class="${w?'w':'s'}"></i>`;b+=`<i class="${w?'off':'s'}"></i>`;c+=`<i class="${w?'w':'off'}"></i>`}
+  document.getElementById('lw').innerHTML=a;document.getElementById('l1').innerHTML=k===32?'<i class="off"></i>'.repeat(32):b;document.getElementById('l2').innerHTML=k===0?'<i class="off"></i>'.repeat(32):c;
+  const trips=(k===0||k===32)?1:2;
+  document.getElementById('res').textContent=trips===1?'1 trip, every seat working':`2 trips, half the seat time wasted`}
+kIn.oninput=lanes;lanes();
+
+const MH=[["One run through a chain of doors","One thread","A resident, carrying its state in registers","var(--blue)"],
+["32 runs facing the same door together","One warp","A bus of 32 seats sent by the scheduler","var(--blue)"],
+["The doors already opened for a group of branches","A thread block's shared memory","The neighbourhood square","var(--blue)"],
+["Revelations several groups need","L2 cache","The central market","var(--amber)"],
+["The full tree of branches and its history","Global memory, 32 GB GDDR7","The docks","var(--red)"],
+["Comparing branches against reality, the Arbor loop","Copy results to the CPU","The bridge to another city","var(--green)"],
+["Pruning branches that reality closed","Warp vote and compaction, so live branches ride full buses","Re-seating the buses","var(--blue)"]];
+document.getElementById('mh').innerHTML=MH.map(r=>`<tr><td data-l="Door loop">${r[0]}</td><td data-l="CUDA">${r[1]}</td><td data-l="City"><span class="dot" style="background:${r[3]}"></span>${r[2]}</td></tr>`).join('');
+
+const SP=[["170","streaming multiprocessors"],["21,760","CUDA cores, 128 per SM"],["680","5th-gen tensor cores"],["11","GPCs (districts)"],["96 MB","L2 cache"],["32 GB","GDDR7 on a 512-bit bus"],["1.79 TB/s","VRAM bandwidth"],["256 KB","registers per SM"],["128 KB","L1 + shared per SM"],["32","threads per warp"],["48","resident warps per SM"],["~64 GB/s","PCIe 5.0 x16, each way"]];
+document.getElementById('specs').innerHTML=SP.map(r=>`<div><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');
+}
+{
+const $=id=>document.getElementById(id);
+const ST=[["Known state","What the doors opened so far already told us. This history lives in registers and shared memory, right beside the cores."],
+["Branches proposed","Survivors of the last cycle seed new branches, each betting on which door reality opens next. One branch per thread, 32 per warp."],
+["Computed on the GPU","Every branch runs its chain of doors at the same time across the SMs. Nothing crosses the bridge yet."],
+["Reality arrives","The new observation about the object crosses PCIe from the CPU. One small copy, a couple of microseconds."],
+["Match","Each branch is scored by the probability it gave the door reality opened. Branches whose top bet was right turn green."],
+["Discard","Branches that gave reality less than 25% are pruned. On the GPU this is a warp vote, then compaction so survivors ride full warps."],
+["Validate and rank","The best match is validated and the rest are ranked by accumulated score. The top ones become the parents of the next doors."]];
+const N=12,KEEP=8,ROW=48,DOORS=['A','B','C'];
+let seed=20261213;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const norm=a=>{const t=a.reduce((x,y)=>x+y,0);return a.map(v=>v/t)};
+const argmax=a=>a.indexOf(Math.max(...a));
+let truth,gen,si,hist,hits,cycles,actual,rows,uid,timer=null,speed=1,instant=false;
+let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const board=$('lpBoard'),doors=[...document.querySelectorAll('.door')];
+board.style.height=N*ROW+'px';
+$('lpSt').innerHTML=ST.map((s,i)=>`<div class="st"><i></i><span>${s[0]}</span></div>`).join('');
+const stEls=[...$('lpSt').children];
+function mk(par){
+  const p=par?norm(par.p.map(v=>Math.max(.04,v+(rnd()-.5)*.35))):norm([0,0,0].map(()=>.12+rnd()**1.5));
+  const b={id:`B${gen}.${++uid}`,p,total:par?par.total*.5:0,s:0,el:document.createElement('div')};
+  b.el.className='br new';
+  b.el.innerHTML=`<span class="rk"></span><span class="bid">${b.id}</span><span class="dd">${p.map((v,j)=>`<i style="--p:${Math.round(v*60)}%">${DOORS[j]} ${Math.round(v*100)}%</i>`).join('')}</span><span class="res"></span><span class="sc"><b>${b.total>=0?'+':''}${b.total.toFixed(2)}</b> bits</span><span class="run"></span>`;
+  b.el.style.setProperty('--y',rows.length*ROW+'px');
+  board.appendChild(b.el);return b}
+function layout(){rows.forEach((b,i)=>{b.el.style.setProperty('--y',i*ROW+'px');b.el.querySelector('.rk').textContent=i+1;b.el.classList.toggle('valid',si===6&&i===0)})}
+const later=(f,ms)=>instant?f():setTimeout(f,ms/speed);
+const STEP=[
+()=>{gen++;actual=-1;
+  rows.forEach(b=>{b.el.classList.remove('running','hit','miss','valid');b.el.querySelector('.res').textContent=''});
+  doors.forEach(d=>d.classList.remove('open'));$('lpReal').textContent='waiting';$('lpCut').textContent='';$('lpSur').style.width='0';$('lpSurT').textContent='waiting';$('lpExp').textContent='Reality has not answered yet.';
+  $('lpHist').innerHTML=hist.length?hist.slice(-12).map(h=>`<b>${DOORS[h]}</b>`).join(''):'<span>No doors opened yet</span>';
+  truth=norm(truth.map(v=>Math.max(.06,v+(rnd()-.5)*.2)));$('lpGen').textContent=gen},
+()=>{const par=rows.slice(0,4);while(rows.length<N)rows.push(mk(par.length?par[Math.floor(rnd()*par.length)]:null));
+  layout();if(instant)rows.forEach(b=>b.el.classList.remove('new'));else requestAnimationFrame(()=>requestAnimationFrame(()=>rows.forEach(b=>b.el.classList.remove('new'))));
+  const ens=[0,1,2].map(j=>rows.reduce((t,b)=>t+b.p[j],0)/rows.length);
+  doors.forEach((d,j)=>{d.querySelector('.ex').style.height=ens[j]*100+'%';d.querySelector('em').textContent=Math.round(ens[j]*100)+'% expected'})},
+()=>{rows.forEach((b,i)=>{b.el.style.setProperty('--d',i*60+'ms');b.el.classList.add('running')})},
+()=>{const r=rnd();actual=r<truth[0]?0:r<truth[0]+truth[1]?1:2;hist.push(actual);
+  const br=$('lpBridge');br.classList.remove('go');void br.offsetWidth;br.classList.add('go');
+  later(()=>{doors[actual].classList.add('open');$('lpReal').textContent=`opened door ${DOORS[actual]}`},550)},
+()=>{const leader=rows[0];let ens=0;
+  rows.forEach(b=>{b.s=b.p[actual];ens+=b.s;const ok=argmax(b.p)===actual;b.el.classList.add(ok?'hit':'miss');b.el.querySelector('.res').textContent=`${ok?'✓':'✗'} ${Math.round(b.s*100)}%`});
+  ens/=rows.length;const sur=-Math.log2(ens);
+  const ej=argmax([0,1,2].map(j=>rows.reduce((t,b)=>t+b.p[j],0)));
+  cycles++;if(leader&&argmax(leader.p)===actual)hits++;
+  $('lpSur').style.width=Math.min(100,sur/3*100)+'%';$('lpSurT').textContent=sur.toFixed(2)+' bits';
+  $('lpExp').textContent=ej===actual?`The branches expected door ${DOORS[ej]}, and reality agreed. Little surprise.`:`The branches expected door ${DOORS[ej]}, but reality opened ${DOORS[actual]}. A surprise: the new information is here.`;
+  $('lpAcc').textContent=Math.round(hits/cycles*100)+'%';$('lpAccN').textContent=`${hits} of ${cycles} cycles`},
+()=>{const best=rows.reduce((a,b)=>b.s>a.s?b:a,rows[0]);
+  const dead=rows.filter(b=>b.s<.25&&b!==best);
+  dead.forEach(b=>b.el.classList.add('dead'));rows=rows.filter(b=>!dead.includes(b));
+  $('lpCut').textContent=`${dead.length} pruned, ${rows.length} survive`;
+  later(()=>{dead.forEach(b=>b.el.remove());layout()},450)},
+()=>{rows.forEach(b=>{b.total+=Math.log2(b.s*3);b.el.querySelector('.sc').innerHTML=`<b>${b.total>=0?'+':''}${b.total.toFixed(2)}</b> bits`});
+  rows.sort((a,b)=>b.total-a.total);
+  const extra=rows.slice(KEEP);extra.forEach(b=>b.el.classList.add('dead'));rows=rows.slice(0,KEEP);
+  later(()=>extra.forEach(b=>b.el.remove()),450);layout();
+  $('lpCut').textContent=`${rows[0].id} validated · ${rows.length} kept for the next doors`}];
+function advance(){si=(si+1)%7;
+  stEls.forEach((e,i)=>{e.classList.toggle('on',i===si);e.classList.toggle('done',i<si)});
+  $('lpStage').textContent=`${si+1}. ${ST[si][0]}`;$('lpWhy').textContent=ST[si][1];
+  STEP[si]()}
+function tick(){clearTimeout(timer);if(!playing)return;timer=setTimeout(()=>{advance();tick()},(si===6?2800:1800)/speed)}
+function reset(){clearTimeout(timer);board.innerHTML='';seed=20261213;truth=[.5,.3,.2];gen=0;si=-1;hist=[];hits=0;cycles=0;actual=-1;rows=[];uid=0;
+  instant=true;for(let i=0;i<7;i++)advance();instant=false;tick()}
+$('lpPlay').onclick=()=>{playing=!playing;$('lpPlay').textContent=playing?'Pause':'Play';$('lpPlay').setAttribute('aria-pressed',playing);tick()};
+$('lpStep').onclick=()=>{playing=false;$('lpPlay').textContent='Play';$('lpPlay').setAttribute('aria-pressed','false');clearTimeout(timer);advance()};
+$('lpSpd').onclick=()=>{speed=speed===1?2:1;$('lpSpd').textContent=`Speed ${speed}×`;tick()};
+$('lpReset').onclick=reset;
+$('lpPlay').textContent=playing?'Pause':'Play';$('lpPlay').setAttribute('aria-pressed',playing);
+reset();
+}
+</script>
+
+</body>
+</html>
